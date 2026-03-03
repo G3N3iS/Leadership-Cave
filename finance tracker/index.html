@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="lucide.local.js"></script>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%230f766e'/%3E%3Ctext x='50' y='62' font-size='52' text-anchor='middle' fill='white'%3E$%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <h1>Genesis Finance Tracker</h1>
+                <p class="header-subtitle">Manage your wealth, track your progress | Built for the Leadership Cave</p>
+            </div>
+            <div class="header-controls">
+                <select id="currencySelector" class="currency-selector" onchange="changeCurrency()" aria-label="Currency selector">
+                    <option value="₦">NGN (₦)</option>
+                    <option value="$">USD ($)</option>
+                    <option value="€">EUR (€)</option>
+                    <option value="£">GBP (£)</option>
+                    <option value="₹">INR (₹)</option>
+                </select>
+                <button class="btn-icon" onclick="toggleDarkMode()" title="Toggle Dark Mode" aria-label="Toggle Dark Mode"><i data-lucide="moon"></i></button>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <aside class="sidebar" role="navigation" aria-label="Main navigation">
+                <div class="sidebar-brand">
+                    <h2>Menu</h2>
+                </div>
+                <nav class="tabs-vertical">
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('add')" title="Add"><i data-lucide="plus"></i><span class="tab-label">Add</span></button>
+                        <button class="tab" onclick="switchTab('transactions')" title="Transactions"><i data-lucide="list"></i><span class="tab-label">Transactions</span></button>
+                        <button class="tab" onclick="switchTab('recurring')" title="Recurring"><i data-lucide="repeat"></i><span class="tab-label">Recurring</span></button>
+                        <button class="tab" onclick="switchTab('goals')" title="Goals"><i data-lucide="target"></i><span class="tab-label">Goals</span></button>
+                        <button class="tab" onclick="switchTab('trends')" title="Trends"><i data-lucide="bar-chart-2"></i><span class="tab-label">Trends</span></button>
+                        <button class="tab" onclick="switchTab('accounts')" title="Accounts"><i data-lucide="bank"></i><span class="tab-label">Accounts</span></button>
+                        <button class="tab" onclick="switchTab('budget')" title="Budget"><i data-lucide="lightbulb"></i><span class="tab-label">Budget</span></button>
+                        <button class="tab" onclick="switchTab('share')" title="Export"><i data-lucide="download"></i><span class="tab-label">Export</span></button>
+                        <button class="tab" onclick="switchTab('settings')" title="Settings"><i data-lucide="settings"></i><span class="tab-label">Settings</span></button>
+                    </div>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="sidebar-currency">
+                        <select id="currencySelectorSidebar" class="currency-selector" onchange="changeCurrency()" aria-label="Currency selector">
+                            <option value="₦">NGN (₦)</option>
+                            <option value="$">USD ($)</option>
+                            <option value="€">EUR (€)</option>
+                            <option value="£">GBP (£)</option>
+                            <option value="₹">INR (₹)</option>
+                        </select>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="main-area">
+                <!-- DASHBOARD STATS -->
+                <div class="dashboard" id="dashboard">
+                    <div class="stat-card income">
+                        <h3>Income</h3>
+                        <div class="amount" id="totalIncome">₦0</div>
+                        <p>This Month</p>
+                    </div>
+                    <div class="stat-card expense">
+                        <h3>Expenses</h3>
+                        <div class="amount" id="totalExpenses">₦0</div>
+                        <p>This Month</p>
+                    </div>
+                    <div class="stat-card net">
+                        <h3>Net Worth</h3>
+                        <div class="amount" id="netWorth">₦0</div>
+                        <p>Total Balance</p>
+                    </div>
+                    <div class="stat-card savings">
+                        <h3>Savings Rate</h3>
+                        <div class="amount" id="savingsRate">0%</div>
+                        <p>Of Income Saved</p>
+                    </div>
+                </div>
+
+                <!-- MAIN CONTENT -->
+                <div class="main-content">
+                    <!-- ALERTS -->
+                    <div id="alerts" class="alerts"></div>
+
+                    <!-- ADD TRANSACTION TAB -->
+                    <div id="addTab" class="tab-content active">
+                <div class="form-section">
+                    <h2>Add New Transaction</h2>
+                    <form id="transactionForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Type</label>
+                                <select id="type" required onchange="updateCategories()" aria-label="Transaction type">
+                                    <option value="income">Income</option>
+                                    <option value="expense">Expense</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Amount</label>
+                                <input type="number" id="amount" required min="0.01" step="0.01" placeholder="0.00">
+                                <div class="error-message" id="amountError"></div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Account</label>
+                                <select id="account" aria-label="Account selection">
+                                    <option value="Main">Main</option>
+                                    <option value="Savings">Savings</option>
+                                    <option value="Investment">Investment</option>
+                                    <option value="Credit Card">Credit Card</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select id="category" required aria-label="Transaction category"></select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="date" required aria-label="Transaction date">
+                                <div class="error-message" id="dateError"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>Tags (comma-separated)</label>
+                                <input type="text" id="tags" placeholder="e.g., essential, work, health">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="description" rows="2" placeholder="Optional notes..."></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="isRecurring" aria-label="Make this recurring">
+                                    <label>Make this Recurring</label>
+                                </div>
+                            </div>
+                            <div class="form-group" id="recurringGroup" class="hidden">
+                                <label>Recurrence</label>
+                                <select id="recurrenceType" aria-label="Recurrence frequency">
+                                    <option value="monthly">Monthly</option>
+                                    <option value="weekly">Weekly</option>
+                                    <option value="yearly">Yearly</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="saveTransactionBtn" type="submit" class="btn btn-primary">Save Transaction</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TRANSACTIONS TAB -->
+            <div id="transactionsTab" class="tab-content">
+                <div class="form-section">
+                    <h2>Transaction History</h2>
+                    <div class="search-filter-bar">
+                        <input type="text" id="searchInput" placeholder="Search..." onkeyup="filterTransactions()">
+                        <input type="date" id="filterStartDate" onchange="filterTransactions()" aria-label="Filter start date">
+                        <input type="date" id="filterEndDate" onchange="filterTransactions()" aria-label="Filter end date">
+                        <select id="filterCategory" onchange="filterTransactions()" aria-label="Filter by category"></select>
+                        <select id="filterAccount" onchange="filterTransactions()" aria-label="Filter by account">
+                            <option value="">All Accounts</option>
+                            <option value="Main">Main</option>
+                            <option value="Savings">Savings</option>
+                            <option value="Investment">Investment</option>
+                            <option value="Credit Card">Credit Card</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" onclick="filterByType('all')">All</button>
+                        <button class="btn btn-success" onclick="filterByType('income')">Income</button>
+                        <button class="btn btn-danger" onclick="filterByType('expense')">Expenses</button>
+                        <button class="btn btn-info" onclick="filterByType('month')">This Month</button>
+                    </div>
+                </div>
+                <div class="transactions-container" id="transactionsList"></div>
+            </div>
+
+            <!-- RECURRING TAB -->
+            <div id="recurringTab" class="tab-content">
+                <div class="form-section">
+                    <h2>Recurring Transactions</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="recurDesc" placeholder="e.g., Monthly Salary">
+                        </div>
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select id="recurType" aria-label="Recurring transaction type">
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Amount</label>
+                            <input type="number" id="recurAmount" min="0.01" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="recurCategory" aria-label="Recurring category"></select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Frequency</label>
+                            <select id="recurFrequency" aria-label="Recurrence frequency">
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                                <option value="yearly">Yearly</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Account</label>
+                            <select id="recurAccount" aria-label="Recurring account">
+                                <option value="Main">Main</option>
+                                <option value="Savings">Savings</option>
+                                <option value="Investment">Investment</option>
+                                <option value="Credit Card">Credit Card</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addRecurring()">Add Recurring</button>
+                </div>
+                <div id="recurringList"></div>
+            </div>
+
+            <!-- SAVINGS GOALS TAB -->
+            <div id="goalsTab" class="tab-content">
+                <div class="form-section">
+                    <h2>Savings Goals</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Goal Name</label>
+                            <input type="text" id="goalName" placeholder="e.g., Emergency Fund">
+                        </div>
+                        <div class="form-group">
+                            <label>Target Amount</label>
+                            <input type="number" id="goalTarget" min="0.01" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Current Amount</label>
+                            <input type="number" id="goalCurrent" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Target Date</label>
+                            <input type="date" id="goalDate" aria-label="Goal target date">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addSavingsGoal()">Create Goal</button>
+                </div>
+                <div id="goalsList"></div>
+            </div>
+
+            <!-- TRENDS TAB -->
+            <div id="trendsTab" class="tab-content">
+                <h2>Financial Trends</h2>
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Income vs Expenses (6 Months)</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Expense Breakdown</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Net Worth Growth</h3>
+                        <canvas id="networthChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Income Sources</h3>
+                        <canvas id="incomeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACCOUNTS TAB -->
+            <div id="accountsTab" class="tab-content">
+                <div class="form-section">
+                    <h2>Your Accounts</h2>
+                    <div id="accountsList"></div>
+                </div>
+                <div class="form-section">
+                    <h2>Add Custom Account</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Account Name</label>
+                            <input type="text" id="newAccountName" placeholder="e.g., Emergency Savings">
+                        </div>
+                        <div class="form-group">
+                            <label>Initial Balance</label>
+                            <input type="number" id="newAccountBalance" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addCustomAccount()">Create Account</button>
+                </div>
+            </div>
+
+            <!-- BUDGET TAB -->
+            <div id="budgetTab" class="tab-content">
+                <div class="form-section">
+                    <h2>Budget Management</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Monthly Budget Limit</label>
+                            <input type="number" id="budgetAmount" min="0" step="1000" placeholder="e.g., 100000">
+                        </div>
+                        <div class="form-group">
+                            <label>Alert Threshold (%)</label>
+                            <input type="number" id="alertThreshold" min="50" max="100" value="80" aria-label="Alert threshold percentage">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveBudget()">Save Budget</button>
+                </div>
+                <div id="budgetStatus"></div>
+                <div class="form-section">
+                    <h2>Category Spending Limits</h2>
+                    <div id="categoryLimitsList"></div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="limitCategory" aria-label="Category limit selection"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Monthly Limit</label>
+                            <input type="number" id="limitAmount" min="0" step="100" placeholder="0.00">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addCategoryLimit()">Set Limit</button>
+                </div>
+            </div>
+
+            <!-- EXPORT TAB -->
+            <div id="shareTab" class="tab-content">
+                <div class="form-section">
+                    <h2>Export Your Data</h2>
+                    <p>Download all your financial data for backup or sharing.</p>
+                    <div class="btn-group">
+                        <button class="btn btn-success" onclick="exportData()">Download JSON</button>
+                        <button class="btn btn-info" onclick="exportCSV()">Download CSV</button>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <h2>Import Data</h2>
+                    <p>Restore your data from a backup file or merge data from your partner.</p>
+                    <input type="file" id="importFile" accept=".json" aria-label="Import file">
+                    <button class="btn btn-primary" onclick="importData()">Import Data</button>
+                </div>
+                <div class="form-section">
+                    <h2>Clear All Data</h2>
+                    <p class="warning-text">⚠️ Warning: This will delete all transactions. Export first!</p>
+                    <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
+                </div>
+            </div>
+
+            <!-- SETTINGS TAB -->
+            <div id="settingsTab" class="tab-content">
+                <div class="form-section">
+                    <h2>Settings</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Default Currency</label>
+                            <select id="defaultCurrency" onchange="saveSettings()" aria-label="Default currency selection">
+                                <option value="₦">NGN (₦)</option>
+                                <option value="$">USD ($)</option>
+                                <option value="€">EUR (€)</option>
+                                <option value="£">GBP (£)</option>
+                                <option value="₹">INR (₹)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <h2>Data Security</h2>
+                    <p>Your data is encrypted and stored locally in your browser.</p>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="enableEncryption" onchange="saveSettings()" aria-label="Enable extra encryption">
+                        <label>Enable Extra Encryption</label>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <h2>Keyboard Shortcuts</h2>
+                    <ul class="shortcuts-list">
+                        <li><strong>Ctrl+N</strong> - New Transaction</li>
+                        <li><strong>Ctrl+S</strong> - Save Budget</li>
+                        <li><strong>Ctrl+E</strong> - Export Data</li>
+                        <li><strong>Ctrl+F</strong> - Focus Search</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
